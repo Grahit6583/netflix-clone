@@ -1,32 +1,41 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
-import type { User } from "@supabase/supabase-js";
+import { useEffect, useState, type FormEvent } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { useRouter } from "next/navigation";
+
+const supabase = createClient();
 
 export default function Home() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const supabase = createClient();
-
-  const [user, setUser] = useState<User | null>(null);
+  const [errorMessage, setErrorMessage] = useState("");
   const [loading, setLoading] = useState(true);
+
+  const router = useRouter();
+
+  // Check the user's login session
   useEffect(() => {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      setUser(session?.user ?? null);
+      if (session?.user) {
+        router.replace("/mood");
+      }
+
       setLoading(false);
     });
 
     return () => {
       subscription.unsubscribe();
     };
-  }, [supabase]);
+  }, [router]);
 
-  const handleLogin = async (e: React.FormEvent) => {
+  // Login function
+  const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setErrorMessage("");
 
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -34,43 +43,15 @@ export default function Home() {
     });
 
     if (error) {
-      alert(error.message);
+      setErrorMessage(error.message);
       return;
     }
 
-    alert("Login successful!");
-  };
-
-  const handleLogout = async () => {
-    const { error } = await supabase.auth.signOut();
-
-    if (error) {
-      alert(error.message);
-      return;
-    }
-
-    alert("Logged out successfully!");
+    router.push("/mood");
   };
 
   if (loading) {
     return <p className="p-10 text-white">Checking session...</p>;
-  }
-
-  if (user) {
-    return (
-      <main className="min-h-screen bg-[#141414] p-10 text-white">
-        <h1 className="text-3xl font-bold">
-          Welcome, {user.email}
-        </h1>
-
-        <button
-          onClick={handleLogout}
-          className="mt-6 rounded bg-red-600 px-6 py-3"
-        >
-          Logout
-        </button>
-      </main>
-    );
   }
 
   return (
@@ -98,6 +79,7 @@ export default function Home() {
               placeholder="Email or phone number"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              required
               className="w-full rounded bg-[#333] px-4 py-4 outline-none"
             />
 
@@ -106,8 +88,15 @@ export default function Home() {
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              required
               className="w-full rounded bg-[#333] px-4 py-4 outline-none"
             />
+
+            {errorMessage && (
+              <p className="text-sm text-red-500">
+                {errorMessage}
+              </p>
+            )}
 
             <button
               type="submit"
@@ -129,7 +118,10 @@ export default function Home() {
 
           <p className="mt-8 text-gray-400">
             New to Netflix?{" "}
-            <a href="/signup" className="cursor-pointer text-white hover:underline">
+            <a
+              href="/signup"
+              className="cursor-pointer text-white hover:underline"
+            >
               Sign up now
             </a>
           </p>
