@@ -1,0 +1,35 @@
+
+.recommendations-page {
+  min-height: 100vh;
+  background: #141414;
+  color: white;
+  padding: 40px;
+}
+
+.recommendations-page h1 {
+  font-size: 28px;
+  margin-bottom: 25px;
+}
+
+.movie-row {
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  padding: 10px 5px 25px;
+  scroll-behavior: smooth;
+}
+
+.movie-row::-webkit-scrollbar {
+  height: 6px;
+}
+
+.movie-row::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 10px;
+}
+
+@media (max-width: 600px) {
+  .recommendations-page {
+    padding: 20px;
+  }
+}
