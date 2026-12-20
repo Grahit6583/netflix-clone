@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -22,16 +21,61 @@ type TVShow = {
     vote_average: number;
 };
 
+type AIRecommendation = {
+    id: number;
+    title: string;
+    posterPath: string | null;
+    releaseDate: string;
+    rating: number;
+    reason: string;
+};
+
+type RecommendationResponse = {
+    mood: string;
+    movies: AIRecommendation[];
+    tvShows: AIRecommendation[];
+};
+
+const supabase = createClient();
+
 export default function Recommendations() {
     const [movies, setMovies] = useState<Movie[]>([]);
     const [tvShows, setTvShows] = useState<TVShow[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
-    const supabase = createClient();
-
     const [selectedMood, setSelectedMood] = useState<string | null>(null);
 
+    const [aiRecommendations, setAiRecommendations] =
+        useState<RecommendationResponse | null>(null);
+
+    const [aiLoading, setAiLoading] = useState(false);
+
+    const fetchAIRecommendations = async (mood: string) => {
+        try {
+            setAiLoading(true);
+
+            const response = await fetch("/api/recommendations", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({ mood }),
+            });
+
+            if (!response.ok) {
+                throw new Error("Failed to generate AI recommendations");
+            }
+
+            const data: RecommendationResponse = await response.json();
+
+            setAiRecommendations(data);
+        } catch (error) {
+            console.error("AI recommendation error:", error);
+        } finally {
+            setAiLoading(false);
+        }
+    };
     useEffect(() => {
         async function fetchMood() {
             const {
@@ -52,10 +96,14 @@ export default function Recommendations() {
             }
 
             setSelectedMood(data?.current_mood ?? null);
+
+            if (data?.current_mood) {
+                fetchAIRecommendations(data.current_mood);
+            }
         }
 
         fetchMood();
-    }, []);
+    }, [supabase]);
 
     useEffect(() => {
         async function fetchContent() {
@@ -92,7 +140,92 @@ export default function Recommendations() {
 
                     <h2>Recommended Movies</h2>
 
+{aiLoading && <p>Generating movie recommendations...</p>}
+
+{aiRecommendations && (
+    <div className="movie-row">
+        {aiRecommendations.movies.map((movie) => (
+            <div className="ai-recommendation-card" key={movie.id}>
+                {movie.posterPath ? (
+                    <img
+                        src={`https://image.tmdb.org/t/p/w500${movie.posterPath}`}
+                        alt={movie.title}
+                        className="ai-movie-poster"
+                    />
+                ) : (
+                    <div className="ai-movie-poster poster-placeholder">
+                        Poster unavailable
+                    </div>
+                )}
+
+                <div className="ai-movie-info">
+                    <h3>{movie.title}</h3>
+                    <p>⭐ {movie.rating.toFixed(1)}</p>
+                    <p>{movie.releaseDate || "Release date unavailable"}</p>
+                    <p>{movie.reason}</p>
+                </div>
+            </div>
+        ))}
+    </div>
+)}
+
+                    {aiLoading && <p>Generating movie recommendations...</p>}
+
+                    {aiRecommendations && (
+                        <div className="movie-row">
+                            <div className="movie-row">
+                                {aiRecommendations.movies.map((movie) => (
+                                    <div className="ai-recommendation-card" key={movie.id}>
+                                        <img
+                                            src={`https://image.tmdb.org/t/p/w500${movie.posterPath}`}
+                                            alt={movie.title}
+                                            className="ai-movie-poster"
+                                        />
+
+                                        <div className="ai-movie-info">
+                                            <h3>{movie.title}</h3>
+                                            <p>⭐ {movie.rating.toFixed(1)}</p>
+                                            <p>{movie.releaseDate}</p>
+                                            <p>{movie.reason}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
                     <h2>Recommended Web Series</h2>
+
+                    {aiRecommendations && (
+                        <div className="movie-row">
+                            {aiRecommendations && (
+    <div className="movie-row">
+        {aiRecommendations.tvShows.map((show) => (
+            <div className="ai-recommendation-card" key={show.id}>
+                {show.posterPath ? (
+                    <img
+                        src={`https://image.tmdb.org/t/p/w500${show.posterPath}`}
+                        alt={show.title}
+                        className="ai-movie-poster"
+                    />
+                ) : (
+                    <div className="ai-movie-poster poster-placeholder">
+                        Poster unavailable
+                    </div>
+                )}
+
+                <div className="ai-movie-info">
+                    <h3>{show.title}</h3>
+                    <p>⭐ {show.rating.toFixed(1)}</p>
+                    <p>{show.releaseDate || "Release date unavailable"}</p>
+                    <p>{show.reason}</p>
+                </div>
+            </div>
+        ))}
+    </div>
+)}
+                        </div>
+                    )}
                 </section>
             )}
             {loading && <p>Loading content...</p>}

@@ -33,3 +33,51 @@
     padding: 20px;
   }
 }
+
+/* AI Recommendation Cards */
+.ai-recommendation-card {
+    flex: 0 0 200px;
+    width: 200px;
+    overflow: hidden;
+    background: #242424;
+    border-radius: 10px;
+    border: 1px solid #383838;
+    transition: transform 0.2s ease;
+}
+
+.ai-recommendation-card:hover {
+    transform: translateY(-5px);
+}
+
+.ai-movie-poster {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+}
+
+.ai-movie-info {
+    padding: 12px;
+}
+
+.ai-movie-info h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+    color: white;
+}
+
+.ai-movie-info p {
+    font-size: 13px;
+    line-height: 1.45;
+    color: #bdbdbd;
+    margin-top: 6px;
+}
+
+.poster-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #333;
+    color: #bbb;
+    text-align: center;
+}
