@@ -5,6 +5,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import LogoutButton from "@/components/LogoutButton/LogoutButton";
+import Navbar from "@/components/Navbar/Navbar";
 import "./mood.css";
 
 type Mood =
@@ -28,9 +30,10 @@ const moods: { name: Mood; emoji: string; description: string }[] = [
   { name: "focused", emoji: "🧠", description: "Something thought-provoking" },
 ];
 
+const supabase = createClient();
+
 export default function MoodPage() {
   const router = useRouter();
-  const supabase = createClient();
 
   const [selectedMood, setSelectedMood] = useState<Mood | null>(null);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -64,7 +67,7 @@ export default function MoodPage() {
     }
 
     loadPreferences();
-  }, [router, supabase]);
+  }, [router]);
 
   async function handleContinue(mood: Mood | null) {
     setSaving(true);
@@ -132,21 +135,7 @@ export default function MoodPage() {
 
   return (
     <main className={`mood-page ${theme === "dark" ? "theme-dark" : "theme-light"}`}>
-      <nav className="mood-navbar">
-        <Link href="/recommendations" className="netflix-logo">
-          NETFLIX
-        </Link>
-
-        <div className="nav-links">
-          <Link href="/recommendations">Home</Link>
-          <Link href="/profile">Profile</Link>
-          <Link href="/settings">Settings</Link>
-
-          <button className="theme-toggle" onClick={handleThemeToggle}>
-            {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
-          </button>
-        </div>
-      </nav>
+      <Navbar />
 
       <section className="mood-content">
         <p className="mood-subtitle">YOUR ENTERTAINMENT, YOUR WAY</p>

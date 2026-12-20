@@ -1,0 +1,42 @@
+
+.main-navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 18px 5%;
+    background: #141414;
+    color: white;
+}
+
+.netflix-logo {
+    color: #e50914;
+    font-size: 28px;
+    font-weight: 800;
+    text-decoration: none;
+    letter-spacing: 2px;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.nav-links a {
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+.nav-links a:hover {
+    color: #e50914;
+}
+
+.theme-toggle {
+    padding: 8px 12px;
+    border: 1px solid #555;
+    border-radius: 4px;
+    background: transparent;
+    color: white;
+    cursor: pointer;
+}

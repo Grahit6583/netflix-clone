@@ -1,8 +1,11 @@
+
 "use client";
 
 import { useEffect, useState } from "react";
 import MovieCard from "@/components/movieCard/MovieCard";
+import LogoutButton from "@/components/LogoutButton/LogoutButton";
 import { createClient } from "@/lib/supabase/client";
+import Navbar from "@/components/Navbar/Navbar";
 import "./recommendations.css";
 
 type Movie = {
@@ -45,10 +48,8 @@ export default function Recommendations() {
     const [error, setError] = useState("");
 
     const [selectedMood, setSelectedMood] = useState<string | null>(null);
-
     const [aiRecommendations, setAiRecommendations] =
         useState<RecommendationResponse | null>(null);
-
     const [aiLoading, setAiLoading] = useState(false);
 
     const fetchAIRecommendations = async (mood: string) => {
@@ -76,6 +77,7 @@ export default function Recommendations() {
             setAiLoading(false);
         }
     };
+
     useEffect(() => {
         async function fetchMood() {
             const {
@@ -103,7 +105,7 @@ export default function Recommendations() {
         }
 
         fetchMood();
-    }, [supabase]);
+    }, []);
 
     useEffect(() => {
         async function fetchContent() {
@@ -134,63 +136,45 @@ export default function Recommendations() {
 
     return (
         <main className="recommendations-page">
+            <Navbar />
             {selectedMood && (
                 <section className="recommended-section">
                     <h1>Recommended for your {selectedMood} mood</h1>
 
                     <h2>Recommended Movies</h2>
 
-{aiLoading && <p>Generating movie recommendations...</p>}
-
-{aiRecommendations && (
-    <div className="movie-row">
-        {aiRecommendations.movies.map((movie) => (
-            <div className="ai-recommendation-card" key={movie.id}>
-                {movie.posterPath ? (
-                    <img
-                        src={`https://image.tmdb.org/t/p/w500${movie.posterPath}`}
-                        alt={movie.title}
-                        className="ai-movie-poster"
-                    />
-                ) : (
-                    <div className="ai-movie-poster poster-placeholder">
-                        Poster unavailable
-                    </div>
-                )}
-
-                <div className="ai-movie-info">
-                    <h3>{movie.title}</h3>
-                    <p>⭐ {movie.rating.toFixed(1)}</p>
-                    <p>{movie.releaseDate || "Release date unavailable"}</p>
-                    <p>{movie.reason}</p>
-                </div>
-            </div>
-        ))}
-    </div>
-)}
-
                     {aiLoading && <p>Generating movie recommendations...</p>}
 
                     {aiRecommendations && (
                         <div className="movie-row">
-                            <div className="movie-row">
-                                {aiRecommendations.movies.map((movie) => (
-                                    <div className="ai-recommendation-card" key={movie.id}>
+                            {aiRecommendations.movies.map((movie) => (
+                                <div
+                                    className="ai-recommendation-card"
+                                    key={movie.id}
+                                >
+                                    {movie.posterPath ? (
                                         <img
                                             src={`https://image.tmdb.org/t/p/w500${movie.posterPath}`}
                                             alt={movie.title}
                                             className="ai-movie-poster"
                                         />
-
-                                        <div className="ai-movie-info">
-                                            <h3>{movie.title}</h3>
-                                            <p>⭐ {movie.rating.toFixed(1)}</p>
-                                            <p>{movie.releaseDate}</p>
-                                            <p>{movie.reason}</p>
+                                    ) : (
+                                        <div className="ai-movie-poster poster-placeholder">
+                                            Poster unavailable
                                         </div>
+                                    )}
+
+                                    <div className="ai-movie-info">
+                                        <h3>{movie.title}</h3>
+                                        <p>⭐ {movie.rating.toFixed(1)}</p>
+                                        <p>
+                                            {movie.releaseDate ||
+                                                "Release date unavailable"}
+                                        </p>
+                                        <p>{movie.reason}</p>
                                     </div>
-                                ))}
-                            </div>
+                                </div>
+                            ))}
                         </div>
                     )}
 
@@ -198,36 +182,39 @@ export default function Recommendations() {
 
                     {aiRecommendations && (
                         <div className="movie-row">
-                            {aiRecommendations && (
-    <div className="movie-row">
-        {aiRecommendations.tvShows.map((show) => (
-            <div className="ai-recommendation-card" key={show.id}>
-                {show.posterPath ? (
-                    <img
-                        src={`https://image.tmdb.org/t/p/w500${show.posterPath}`}
-                        alt={show.title}
-                        className="ai-movie-poster"
-                    />
-                ) : (
-                    <div className="ai-movie-poster poster-placeholder">
-                        Poster unavailable
-                    </div>
-                )}
+                            {aiRecommendations.tvShows.map((show) => (
+                                <div
+                                    className="ai-recommendation-card"
+                                    key={show.id}
+                                >
+                                    {show.posterPath ? (
+                                        <img
+                                            src={`https://image.tmdb.org/t/p/w500${show.posterPath}`}
+                                            alt={show.title}
+                                            className="ai-movie-poster"
+                                        />
+                                    ) : (
+                                        <div className="ai-movie-poster poster-placeholder">
+                                            Poster unavailable
+                                        </div>
+                                    )}
 
-                <div className="ai-movie-info">
-                    <h3>{show.title}</h3>
-                    <p>⭐ {show.rating.toFixed(1)}</p>
-                    <p>{show.releaseDate || "Release date unavailable"}</p>
-                    <p>{show.reason}</p>
-                </div>
-            </div>
-        ))}
-    </div>
-)}
+                                    <div className="ai-movie-info">
+                                        <h3>{show.title}</h3>
+                                        <p>⭐ {show.rating.toFixed(1)}</p>
+                                        <p>
+                                            {show.releaseDate ||
+                                                "Release date unavailable"}
+                                        </p>
+                                        <p>{show.reason}</p>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
                     )}
                 </section>
             )}
+
             {loading && <p>Loading content...</p>}
 
             {error && <p>{error}</p>}

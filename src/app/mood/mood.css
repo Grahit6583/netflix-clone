@@ -237,3 +237,13 @@
     width: 100%;
   }
 }
+
+html[data-theme="dark"] .mood-page {
+  background: #141414;
+  color: #fff;
+}
+
+html[data-theme="light"] .mood-page {
+  background: #f5f5f5;
+  color: #171717;
+}
