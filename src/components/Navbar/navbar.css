@@ -1,3 +1,4 @@
+
 .main-navbar {
   display: flex;
   justify-content: space-between;
@@ -5,21 +6,9 @@
   gap: 24px;
   width: 100%;
   padding: 18px 5%;
-  background: var(--navbar-bg, #141414);
-  color: var(--navbar-text, #fff);
-  border-bottom: 1px solid var(--navbar-border, #333);
-}
-
-html[data-theme="light"] {
-  --navbar-bg: #fff;
-  --navbar-text: #171717;
-  --navbar-border: #ddd;
-}
-
-html[data-theme="dark"] {
-  --navbar-bg: #141414;
-  --navbar-text: #fff;
-  --navbar-border: #333;
+  background: var(--navbar-bg);
+  color: var(--navbar-text);
+  border-bottom: 1px solid var(--navbar-border);
 }
 
 .netflix-logo {
@@ -40,7 +29,7 @@ html[data-theme="dark"] {
 }
 
 .nav-links a {
-  color: var(--navbar-text, #fff);
+  color: var(--navbar-text);
   text-decoration: none;
   font-size: 15px;
 }
@@ -51,16 +40,54 @@ html[data-theme="dark"] {
 
 .theme-toggle {
   padding: 8px 12px;
-  border: 1px solid var(--navbar-text, #fff);
+  border: 1px solid var(--navbar-text);
   border-radius: 4px;
   background: transparent;
-  color: var(--navbar-text, #fff);
+  color: var(--navbar-text);
   cursor: pointer;
 }
 
 .theme-toggle:disabled {
   cursor: wait;
   opacity: 0.6;
+}
+
+.navbar-search-button {
+  background: transparent;
+  border: 1px solid var(--navbar-text);
+  color: var(--navbar-text);
+  border-radius: 4px;
+  padding: 7px 12px;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.navbar-search-button:hover {
+  color: #e50914;
+  border-color: #e50914;
+}
+
+.navbar-search-form {
+  display: flex;
+  align-items: center;
+}
+
+.navbar-search-input {
+  width: 220px;
+  padding: 9px 12px;
+  border: 1px solid var(--navbar-border);
+  border-radius: 4px;
+  background: var(--card-background);
+  color: var(--foreground);
+  outline: none;
+}
+
+.navbar-search-input::placeholder {
+  color: var(--muted-foreground);
+}
+
+.navbar-search-input:focus {
+  border-color: #e50914;
 }
 
 @media (max-width: 700px) {
@@ -79,86 +106,8 @@ html[data-theme="dark"] {
   .theme-toggle {
     font-size: 13px;
   }
-}
 
-
-.navbar-search-button {
-  background: transparent;
-  border: 1px solid var(--navbar-text, #fff);
-  color: var(--navbar-text, #fff);
-  border-radius: 4px;
-  padding: 7px 12px;
-  font-size: 20px;
-  cursor: pointer;
-}
-
-.navbar-search-button:hover {
-  color: #e50914;
-  border-color: #e50914;
-}
-
-.navbar-search-form {
-  display: flex;
-  align-items: center;
-}
-
-.navbar-search-input {
-  width: 220px;
-  padding: 9px 12px;
-  border: 1px solid #777;
-  border-radius: 4px;
-  background: #222;
-  color: white;
-  outline: none;
-}
-
-.navbar-search-input:focus {
-  border-color: #e50914;
-}
-
-@media (max-width: 700px) {
   .navbar-search-input {
     width: 170px;
-  }
-}
-
-
-.navbar-search-button {
-  background: transparent;
-  border: 1px solid var(--navbar-text, #fff);
-  color: var(--navbar-text, #fff);
-  border-radius: 4px;
-  padding: 7px 12px;
-  font-size: 20px;
-  cursor: pointer;
-}
-
-.navbar-search-button:hover {
-  color: #e50914;
-  border-color: #e50914;
-}
-
-.navbar-search-form {
-  display: flex;
-  align-items: center;
-}
-
-.navbar-search-input {
-  width: 220px;
-  padding: 9px 12px;
-  border: 1px solid #777;
-  border-radius: 4px;
-  background: #222;
-  color: white;
-  outline: none;
-}
-
-.navbar-search-input:focus {
-  border-color: #e50914;
-}
-
-@media (max-width: 700px) {
-  .navbar-search-input {
-    width: 150px;
   }
 }
