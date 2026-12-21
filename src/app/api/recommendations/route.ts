@@ -46,12 +46,12 @@ async function searchTMDB(
 ) {
   try {
     const response = await fetch(
-      \`\${TMDB_BASE_URL}/search/\${mediaType}?query=\${encodeURIComponent(
+      `${TMDB_BASE_URL}/search/${mediaType}?query=${encodeURIComponent(
         recommendation.title
-      )}&language=en-US&page=1\`,
+      )}&language=en-US&page=1`,
       {
         headers: {
-          Authorization: \`Bearer \${process.env.TMDB_ACCESS_TOKEN}\`,
+          Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
           accept: "application/json",
         },
         next: { revalidate: 86400 },
@@ -59,7 +59,7 @@ async function searchTMDB(
     );
 
     if (!response.ok) {
-      throw new Error(\`TMDB search failed with status \${response.status}\`);
+      throw new Error(`TMDB search failed with status ${response.status}`);
     }
 
     const data = await response.json();
@@ -122,8 +122,8 @@ export async function POST(request: Request) {
       );
     }
 
-    const prompt = \`
-      The user's current mood is: \${mood}.
+    const prompt = `
+      The user's current mood is: ${mood}.
       Recommend exactly 5 movies and 5 web series that match this mood.
       Return JSON with this structure:
       {
@@ -131,7 +131,7 @@ export async function POST(request: Request) {
         "tvShows": [{"title": "TV show title", "reason": "Why it matches the mood"}]
       }
       Each array must contain exactly 5 objects. Return only valid JSON.
-    \`;
+    `;
 
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",

@@ -223,7 +223,7 @@ export default function Recommendations() {
                 <div className="ai-recommendation-card" key={movie.id}>
                   {movie.posterPath ? (
                     <img
-                      src={\`https://image.tmdb.org/t/p/w500\${movie.posterPath}\`}
+                      src={`https://image.tmdb.org/t/p/w500${movie.posterPath}`}
                       alt={movie.title}
                       className="ai-movie-poster"
                       loading="lazy"
@@ -251,7 +251,7 @@ export default function Recommendations() {
                 <div className="ai-recommendation-card" key={show.id}>
                   {show.posterPath ? (
                     <img
-                      src={\`https://image.tmdb.org/t/p/w500\${show.posterPath}\`}
+                      src={`https://image.tmdb.org/t/p/w500${show.posterPath}`}
                       alt={show.title}
                       className="ai-movie-poster"
                       loading="lazy"

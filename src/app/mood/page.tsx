@@ -138,7 +138,7 @@ export default function MoodPage() {
             <button
               key={mood.name}
               type="button"
-              className={\`mood-card \${selectedMood === mood.name ? "selected" : ""}\`}
+              className={`mood-card ${selectedMood === mood.name ? "selected" : ""}`}
               onClick={() => setSelectedMood(mood.name)}
               aria-pressed={selectedMood === mood.name}
             >

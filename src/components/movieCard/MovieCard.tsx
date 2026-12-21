@@ -16,14 +16,14 @@ export default function MovieCard({
   releaseDate,
   rating,
 }: MovieCardProps) {
-  const posterUrl = posterPath ? \`\${IMAGE_BASE_URL}\${posterPath}\` : null;
+  const posterUrl = posterPath ? `${IMAGE_BASE_URL}${posterPath}` : null;
 
   return (
     <article className="movie-card">
       {posterUrl ? (
         <Image
           src={posterUrl}
-          alt={\`\${title} poster\`}
+          alt={`${title} poster`}
           className="movie-poster"
           width={180}
           height={270}
@@ -34,7 +34,7 @@ export default function MovieCard({
         <div
           className="movie-poster poster-placeholder"
           role="img"
-          aria-label={\`Poster unavailable for \${title}\`}
+          aria-label={`Poster unavailable for ${title}`}
         >
           <span>{title}</span>
         </div>

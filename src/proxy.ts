@@ -37,7 +37,7 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   const protectedRoots = ["/mood", "/recommendations", "/profile", "/settings"];
   const isProtectedRoute = protectedRoots.some(
-    (root) => pathname === root || pathname.startsWith(\`\${root}/\`)
+    (root) => pathname === root || pathname.startsWith(`${root}/`)
   );
 
   if (isProtectedRoute && !user) {

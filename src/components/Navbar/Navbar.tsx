@@ -104,7 +104,7 @@ export default function Navbar() {
           className="theme-toggle"
           onClick={handleThemeToggle}
           disabled={themeLoading}
-          aria-label={\`Switch to \${theme === "dark" ? "light" : "dark"} theme\`}
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
         >
           {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
         </button>
