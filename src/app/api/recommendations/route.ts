@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
 
 const TMDB_BASE_URL = "https://api.themoviedb.org/3";
 
@@ -89,6 +90,19 @@ async function searchTMDB(
 
 export async function POST(request: Request) {
   try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      return NextResponse.json(
+        { error: "You must be signed in to request recommendations." },
+        { status: 401 }
+      );
+    }
+
     let body: unknown;
 
     try {

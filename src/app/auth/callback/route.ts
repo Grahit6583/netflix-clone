@@ -39,7 +39,15 @@ export async function GET(request: NextRequest) {
       return redirectToError(origin, "code-exchange-failed");
     }
 
-    return NextResponse.redirect(safeNext);
+    const response = NextResponse.redirect(safeNext);
+    response.cookies.set("password_recovery", "1", {
+      httpOnly: false,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 10 * 60,
+    });
+    return response;
   } catch (error) {
     console.error("Unexpected Supabase callback error:", error);
     return redirectToError(origin, "callback-error");

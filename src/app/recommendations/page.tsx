@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import MovieCard from "@/components/movieCard/MovieCard";
@@ -222,11 +223,14 @@ export default function Recommendations() {
               {aiRecommendations.movies.map((movie) => (
                 <div className="ai-recommendation-card" key={movie.id}>
                   {movie.posterPath ? (
-                    <img
+                    <Image
                       src={`https://image.tmdb.org/t/p/w500${movie.posterPath}`}
-                      alt={movie.title}
+                      alt={`movie.title poster`}
                       className="ai-movie-poster"
-                      loading="lazy"
+                      width={180}
+                      height={270}
+                      sizes="180px"
+                      unoptimized
                     />
                   ) : (
                     <div className="ai-movie-poster poster-placeholder">
@@ -250,11 +254,14 @@ export default function Recommendations() {
               {aiRecommendations.tvShows.map((show) => (
                 <div className="ai-recommendation-card" key={show.id}>
                   {show.posterPath ? (
-                    <img
+                    <Image
                       src={`https://image.tmdb.org/t/p/w500${show.posterPath}`}
-                      alt={show.title}
+                      alt={`show.title poster`}
                       className="ai-movie-poster"
-                      loading="lazy"
+                      width={180}
+                      height={270}
+                      sizes="180px"
+                      unoptimized
                     />
                   ) : (
                     <div className="ai-movie-poster poster-placeholder">

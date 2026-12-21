@@ -19,6 +19,18 @@ export default function ResetPassword() {
 
     async function verifyExistingSession() {
       try {
+        const hasRecoveryMarker = document.cookie
+          .split("; ")
+          .some((cookie) => cookie === "password_recovery=1");
+
+        if (!hasRecoveryMarker) {
+          if (active) setRecoveryVerified(false);
+          return;
+        }
+
+        document.cookie =
+          "password_recovery=; Max-Age=0; Path=/; SameSite=Lax";
+
         const { data, error } = await supabase.auth.getUser();
 
         if (error) {
@@ -38,13 +50,7 @@ export default function ResetPassword() {
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, session) => {
-      if (
-        active &&
-        session &&
-        (event === "PASSWORD_RECOVERY" ||
-          event === "SIGNED_IN" ||
-          event === "INITIAL_SESSION")
-      ) {
+      if (active && session && event === "PASSWORD_RECOVERY") {
         setRecoveryVerified(true);
         setCheckingSession(false);
       }
