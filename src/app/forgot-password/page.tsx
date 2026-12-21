@@ -17,9 +17,10 @@ export default function ForgotPassword() {
 
     setLoading(true);
     setMessage("");
-    console.log("Reset redirect:", "http://192.168.29.45:3000/auth/callback?next=/reset-password");
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-  redirectTo: "http://192.168.29.45:3000/auth/callback?next=/reset-password",
+    const redirectUrl = `${window.location.origin}/auth/callback?next=/reset-password`;
+
+const { error } = await supabase.auth.resetPasswordForEmail(email, {
+  redirectTo: redirectUrl,
 });
 
     setLoading(false);

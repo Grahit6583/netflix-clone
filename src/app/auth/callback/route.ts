@@ -22,16 +22,16 @@ export async function GET(request: NextRequest) {
             console.error("Supabase callback error:", error.message);
 
             return NextResponse.redirect(
-                "http://192.168.29.45:3000/forgot-password?error=verification-failed"
+                new URL("/forgot-password?error=verification-failed", origin)
             );
         }
 
         return NextResponse.redirect(
-            `http://192.168.29.45:3000${safeNext}`
+            new URL(safeNext, origin)
         );
     }
 
     return NextResponse.redirect(
-        "http://192.168.29.45:3000/forgot-password?error=verification-failed"
+        new URL("/forgot-password?error=verification-failed", origin)
     );
 }

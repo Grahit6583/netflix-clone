@@ -33,7 +33,31 @@ export async function proxy(request: NextRequest) {
     }
   );
 
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const pathname = request.nextUrl.pathname;
+
+  const isProtectedRoute =
+    pathname === "/mood" ||
+    pathname.startsWith("/mood/") ||
+    pathname === "/recommendations" ||
+    pathname.startsWith("/recommendations/");
+
+  if (isProtectedRoute && !user) {
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = "/";
+
+    const redirectResponse = NextResponse.redirect(redirectUrl);
+
+    // Preserve any Supabase session cookies.
+    supabaseResponse.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie);
+    });
+
+    return redirectResponse;
+  }
 
   return supabaseResponse;
 }
