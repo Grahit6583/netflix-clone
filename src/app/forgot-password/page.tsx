@@ -47,7 +47,7 @@ export default function ForgotPassword() {
       <div className="w-full max-w-md rounded-md bg-black/80 p-10">
         <h1 className="mb-3 text-3xl font-bold">Forgot Password?</h1>
         <p className="mb-8 text-gray-400">
-          Enter your registered email address. We'll send you a link to reset your password.
+          Enter your registered email address. We&apos;ll send you a link to reset your password.
         </p>
 
         <form onSubmit={handleReset} className="space-y-5">

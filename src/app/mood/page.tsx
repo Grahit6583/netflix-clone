@@ -130,7 +130,7 @@ export default function MoodPage() {
         <p className="mood-subtitle">YOUR ENTERTAINMENT, YOUR WAY</p>
         <h1>How are you feeling today?</h1>
         <p className="mood-description">
-          Choose your mood and we'll find movies and shows that match it.
+          Choose your mood and we&apos;ll find movies and shows that match it.
         </p>
 
         <div className="mood-grid">
