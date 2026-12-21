@@ -1,0 +1,48 @@
+
+.search-page {
+  padding: 30px 5%;
+  color: var(--foreground);
+  min-height: 100%;
+}
+
+.search-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 25px;
+  margin-top: 30px;
+}
+
+.search-result-card {
+  cursor: pointer;
+  color: var(--foreground);
+}
+
+.search-result-card img,
+.no-poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.no-poster {
+  background: var(--card-background);
+  color: var(--muted-foreground);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.search-result-card h3 {
+  margin: 10px 0 5px;
+}
+
+.search-result-card p {
+  margin: 4px 0;
+  color: var(--muted-foreground);
+}
+
+.search-error {
+  color: #e50914;
+}
