@@ -1,11 +1,8 @@
-
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 export async function proxy(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({
-    request,
-  });
+  let supabaseResponse = NextResponse.next({ request });
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -15,15 +12,10 @@ export async function proxy(request: NextRequest) {
         getAll() {
           return request.cookies.getAll();
         },
-
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) => {
-            request.cookies.set(name, value);
-          });
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
 
-          supabaseResponse = NextResponse.next({
-            request,
-          });
+          supabaseResponse = NextResponse.next({ request });
 
           cookiesToSet.forEach(({ name, value, options }) => {
             supabaseResponse.cookies.set(name, value, options);
@@ -35,23 +27,27 @@ export async function proxy(request: NextRequest) {
 
   const {
     data: { user },
+    error,
   } = await supabase.auth.getUser();
 
-  const pathname = request.nextUrl.pathname;
+  if (error) {
+    console.error("Unable to refresh Supabase session:", error.message);
+  }
 
-  const isProtectedRoute =
-    pathname === "/mood" ||
-    pathname.startsWith("/mood/") ||
-    pathname === "/recommendations" ||
-    pathname.startsWith("/recommendations/");
+  const pathname = request.nextUrl.pathname;
+  const protectedRoots = ["/mood", "/recommendations", "/profile", "/settings"];
+  const isProtectedRoute = protectedRoots.some(
+    (root) => pathname === root || pathname.startsWith(\`\${root}/\`)
+  );
 
   if (isProtectedRoute && !user) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/";
+    redirectUrl.search = "";
 
     const redirectResponse = NextResponse.redirect(redirectUrl);
 
-    // Preserve any Supabase session cookies.
+    // Preserve refreshed Supabase cookies on the redirect response.
     supabaseResponse.cookies.getAll().forEach((cookie) => {
       redirectResponse.cookies.set(cookie);
     });

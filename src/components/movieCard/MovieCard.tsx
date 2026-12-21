@@ -1,40 +1,50 @@
-
+import Image from "next/image";
 import "./MovieCard.css";
 
 type MovieCardProps = {
-    title: string;
-    posterPath: string | null;
-    releaseDate: string;
-    rating: number;
+  title: string;
+  posterPath: string | null;
+  releaseDate: string;
+  rating: number;
 };
 
 const IMAGE_BASE_URL = "https://image.tmdb.org/t/p/w500";
 
 export default function MovieCard({
-    title,
-    posterPath,
-    releaseDate,
-    rating,
+  title,
+  posterPath,
+  releaseDate,
+  rating,
 }: MovieCardProps) {
-    const posterUrl = posterPath
-        ? `${IMAGE_BASE_URL}${posterPath}`
-        : "/no-poster.png";
+  const posterUrl = posterPath ? \`\${IMAGE_BASE_URL}\${posterPath}\` : null;
 
-    return (
-        <div className="movie-card">
-            {posterPath ? (
-                <img src={posterUrl} alt={title} className="movie-poster" />
-            ) : (
-                <div className="movie-poster poster-placeholder">
-                    <span>{title}</span>
-                </div>
-            )}
-
-            <div className="movie-info">
-                <h3>{title}</h3>
-                <p>{releaseDate || "Release date unavailable"}</p>
-                <p>⭐ {rating.toFixed(1)}</p>
-            </div>
+  return (
+    <article className="movie-card">
+      {posterUrl ? (
+        <Image
+          src={posterUrl}
+          alt={\`\${title} poster\`}
+          className="movie-poster"
+          width={180}
+          height={270}
+          sizes="180px"
+          unoptimized
+        />
+      ) : (
+        <div
+          className="movie-poster poster-placeholder"
+          role="img"
+          aria-label={\`Poster unavailable for \${title}\`}
+        >
+          <span>{title}</span>
         </div>
-    );
+      )}
+
+      <div className="movie-info">
+        <h3>{title}</h3>
+        <p>{releaseDate || "Release date unavailable"}</p>
+        <p>⭐ {Number.isFinite(rating) ? rating.toFixed(1) : "N/A"}</p>
+      </div>
+    </article>
+  );
 }

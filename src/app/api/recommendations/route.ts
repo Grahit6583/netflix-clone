@@ -1,4 +1,3 @@
-
 import { NextResponse } from "next/server";
 
 const TMDB_BASE_URL = "https://api.themoviedb.org/3";
@@ -8,6 +7,38 @@ type AIRecommendation = {
   reason: string;
 };
 
+type GeminiRecommendationPayload = {
+  movies: AIRecommendation[];
+  tvShows: AIRecommendation[];
+};
+
+function isRecommendationList(value: unknown): value is AIRecommendation[] {
+  return (
+    Array.isArray(value) &&
+    value.length === 5 &&
+    value.every(
+      (item) =>
+        item !== null &&
+        typeof item === "object" &&
+        typeof (item as AIRecommendation).title === "string" &&
+        (item as AIRecommendation).title.trim().length > 0 &&
+        typeof (item as AIRecommendation).reason === "string" &&
+        (item as AIRecommendation).reason.trim().length > 0
+    )
+  );
+}
+
+function parseGeminiResponse(value: unknown): GeminiRecommendationPayload | null {
+  if (!value || typeof value !== "object") return null;
+  const payload = value as Record<string, unknown>;
+
+  if (!isRecommendationList(payload.movies) || !isRecommendationList(payload.tvShows)) {
+    return null;
+  }
+
+  return { movies: payload.movies, tvShows: payload.tvShows };
+}
+
 async function searchTMDB(
   recommendation: AIRecommendation,
   mediaType: "movie" | "tv",
@@ -15,12 +46,12 @@ async function searchTMDB(
 ) {
   try {
     const response = await fetch(
-      `${TMDB_BASE_URL}/search/${mediaType}?query=${encodeURIComponent(
+      \`\${TMDB_BASE_URL}/search/\${mediaType}?query=\${encodeURIComponent(
         recommendation.title
-      )}&language=en-US&page=1`,
+      )}&language=en-US&page=1\`,
       {
         headers: {
-          Authorization: `Bearer ${process.env.TMDB_ACCESS_TOKEN}`,
+          Authorization: \`Bearer \${process.env.TMDB_ACCESS_TOKEN}\`,
           accept: "application/json",
         },
         next: { revalidate: 86400 },
@@ -28,7 +59,7 @@ async function searchTMDB(
     );
 
     if (!response.ok) {
-      throw new Error(`TMDB search failed for ${recommendation.title}`);
+      throw new Error(\`TMDB search failed with status \${response.status}\`);
     }
 
     const data = await response.json();
@@ -58,60 +89,49 @@ async function searchTMDB(
 
 export async function POST(request: Request) {
   try {
-    const { mood } = await request.json();
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json({ error: "Request body must be valid JSON" }, { status: 400 });
+    }
+
+    const mood =
+      body && typeof body === "object"
+        ? (body as Record<string, unknown>).mood
+        : undefined;
 
     const validMoods = [
-      "happy",
-      "sad",
-      "stressed",
-      "relaxed",
-      "romantic",
-      "adventurous",
-      "bored",
-      "focused",
+      "happy", "sad", "stressed", "relaxed",
+      "romantic", "adventurous", "bored", "focused",
     ];
 
-    if (!validMoods.includes(mood)) {
-      return NextResponse.json(
-        { error: "Invalid mood provided" },
-        { status: 400 }
-      );
+    if (typeof mood !== "string" || !validMoods.includes(mood)) {
+      return NextResponse.json({ error: "Invalid mood provided" }, { status: 400 });
     }
 
     const apiKey = process.env.GEMINI_API_KEY;
+    const tmdbToken = process.env.TMDB_ACCESS_TOKEN;
 
-    if (!apiKey || !process.env.TMDB_ACCESS_TOKEN) {
+    if (!apiKey || !tmdbToken) {
+      console.error("Recommendation API credentials are not configured.");
       return NextResponse.json(
-        { error: "API credentials are missing" },
-        { status: 500 }
+        { error: "Recommendation service is not configured" },
+        { status: 503 }
       );
     }
 
-    const prompt = `
-      The user's current mood is: ${mood}.
-
-      Recommend exactly 5 movies and 5 web series
-      that match this mood.
-
+    const prompt = \`
+      The user's current mood is: \${mood}.
+      Recommend exactly 5 movies and 5 web series that match this mood.
       Return JSON with this structure:
       {
-        "mood": "${mood}",
-        "movies": [
-          {
-            "title": "Movie title",
-            "reason": "Why it matches the mood"
-          }
-        ],
-        "tvShows": [
-          {
-            "title": "TV show title",
-            "reason": "Why it matches the mood"
-          }
-        ]
+        "movies": [{"title": "Movie title", "reason": "Why it matches the mood"}],
+        "tvShows": [{"title": "TV show title", "reason": "Why it matches the mood"}]
       }
-
-      Return only valid JSON.
-    `;
+      Each array must contain exactly 5 objects. Return only valid JSON.
+    \`;
 
     const response = await fetch(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
@@ -122,67 +142,67 @@ export async function POST(request: Request) {
           "x-goog-api-key": apiKey,
         },
         body: JSON.stringify({
-          contents: [
-            {
-              parts: [{ text: prompt }],
-            },
-          ],
-          generationConfig: {
-            responseMimeType: "application/json",
-          },
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: "application/json" },
         }),
+        signal: AbortSignal.timeout(30000),
       }
     );
 
-    const data = await response.json();
-
     if (!response.ok) {
-      console.error("Gemini API error:", data);
-
+      const errorBody = await response.text();
+      console.error("Gemini API request failed:", response.status, errorBody.slice(0, 1000));
       return NextResponse.json(
-        { error: "Gemini API request failed" },
-        { status: response.status }
-      );
-    }
-
-    const generatedText =
-      data.candidates?.[0]?.content?.parts?.[0]?.text;
-
-    if (!generatedText) {
-      return NextResponse.json(
-        { error: "Gemini returned an empty response" },
+        { error: "AI recommendations are temporarily unavailable. Please try again." },
         { status: 502 }
       );
     }
 
-    const recommendations = JSON.parse(generatedText);
+    const data = await response.json();
+    const generatedText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+    if (typeof generatedText !== "string" || !generatedText.trim()) {
+      return NextResponse.json(
+        { error: "The AI service returned an empty response. Please try again." },
+        { status: 502 }
+      );
+    }
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(generatedText);
+    } catch {
+      console.error("Gemini returned malformed JSON.");
+      return NextResponse.json(
+        { error: "The AI service returned an invalid response. Please try again." },
+        { status: 502 }
+      );
+    }
+
+    const recommendations = parseGeminiResponse(parsed);
+
+    if (!recommendations) {
+      console.error("Gemini response did not match the expected recommendation schema.");
+      return NextResponse.json(
+        { error: "The AI service returned incomplete recommendations. Please try again." },
+        { status: 502 }
+      );
+    }
 
     const [movies, tvShows] = await Promise.all([
-      Promise.all(
-        recommendations.movies.map(
-          (movie: AIRecommendation, index: number) =>
-            searchTMDB(movie, "movie", index)
-        )
-      ),
-      Promise.all(
-        recommendations.tvShows.map(
-          (show: AIRecommendation, index: number) =>
-            searchTMDB(show, "tv", index)
-        )
-      ),
+      Promise.all(recommendations.movies.map((movie, index) =>
+        searchTMDB(movie, "movie", index)
+      )),
+      Promise.all(recommendations.tvShows.map((show, index) =>
+        searchTMDB(show, "tv", index)
+      )),
     ]);
 
-    return NextResponse.json({
-      mood,
-      movies,
-      tvShows,
-    });
-
+    return NextResponse.json({ mood, movies, tvShows });
   } catch (error) {
     console.error("Recommendation API error:", error);
-
     return NextResponse.json(
-      { error: "Failed to generate recommendations" },
+      { error: "Failed to generate recommendations. Please try again." },
       { status: 500 }
     );
   }

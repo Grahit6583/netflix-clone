@@ -1,0 +1,32 @@
+.settings-page {
+  min-height: 100vh;
+  background: var(--page-bg, #141414);
+  color: var(--page-text, #fff);
+}
+
+.settings-content {
+  width: min(760px, 90%);
+  margin: 56px auto;
+}
+
+.settings-content h1 {
+  margin-bottom: 24px;
+  font-size: 30px;
+}
+
+.settings-panel {
+  padding: 28px;
+  border: 1px solid var(--card-border, #383838);
+  border-radius: 10px;
+  background: var(--card-bg, #242424);
+}
+
+.settings-panel h2 {
+  margin-bottom: 12px;
+  font-size: 20px;
+}
+
+.settings-panel p {
+  color: var(--muted-text, #bdbdbd);
+  line-height: 1.6;
+}

@@ -1,55 +1,56 @@
-
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 
+const supabase = createClient();
+
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const supabase = createClient();
-
-  const handleReset = async (e: React.FormEvent) => {
+  const handleReset = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     setLoading(true);
     setMessage("");
-    const redirectUrl = `${window.location.origin}/auth/callback?next=/reset-password`;
 
-const { error } = await supabase.auth.resetPasswordForEmail(email, {
-  redirectTo: redirectUrl,
-});
+    try {
+      const redirectTo = new URL(
+        "/auth/callback?next=/reset-password",
+        window.location.origin
+      ).toString();
 
-    setLoading(false);
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo,
+      });
 
-    if (error) {
-      setMessage(error.message);
-      return;
+      if (error) {
+        setMessage(error.message);
+        return;
+      }
+
+      setMessage(
+        "If an account exists with this email, a password reset link will be sent."
+      );
+    } catch (error) {
+      console.error("Password reset request failed:", error);
+      setMessage("Unable to send the reset email. Please try again.");
+    } finally {
+      setLoading(false);
     }
-
-    setMessage(
-      "If an account exists with this email, a password reset link will be sent."
-    );
   };
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#141414] px-4 text-white">
       <div className="w-full max-w-md rounded-md bg-black/80 p-10">
-
-        <h1 className="mb-3 text-3xl font-bold">
-          Forgot Password?
-        </h1>
-
+        <h1 className="mb-3 text-3xl font-bold">Forgot Password?</h1>
         <p className="mb-8 text-gray-400">
-          Enter your registered email address.
-          We'll send you a link to reset your password.
+          Enter your registered email address. We'll send you a link to reset your password.
         </p>
 
         <form onSubmit={handleReset} className="space-y-5">
-
           <input
             type="email"
             required
@@ -66,22 +67,17 @@ const { error } = await supabase.auth.resetPasswordForEmail(email, {
           >
             {loading ? "Sending..." : "Send Reset Link"}
           </button>
-
         </form>
 
         {message && (
-          <p className="mt-5 text-sm text-gray-300">
+          <p role="status" aria-live="polite" className="mt-5 text-sm text-gray-300">
             {message}
           </p>
         )}
 
-        <Link
-          href="/"
-          className="mt-8 inline-block text-gray-400 hover:text-white"
-        >
+        <Link href="/" className="mt-8 inline-block text-gray-400 hover:text-white">
           ← Back to Sign In
         </Link>
-
       </div>
     </main>
   );

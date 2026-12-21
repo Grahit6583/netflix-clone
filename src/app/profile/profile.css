@@ -1,0 +1,40 @@
+.account-page {
+  min-height: 100vh;
+  background: var(--page-bg, #141414);
+  color: var(--page-text, #fff);
+}
+
+.account-content {
+  width: min(760px, 90%);
+  margin: 56px auto;
+}
+
+.account-content h1 {
+  margin-bottom: 24px;
+  font-size: 30px;
+}
+
+.account-panel {
+  display: grid;
+  gap: 22px;
+  padding: 28px;
+  border: 1px solid var(--card-border, #383838);
+  border-radius: 10px;
+  background: var(--card-bg, #242424);
+}
+
+.account-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted-text, #bdbdbd);
+  font-size: 13px;
+}
+
+.account-panel p {
+  overflow-wrap: anywhere;
+  font-size: 16px;
+}
+
+.account-error {
+  color: #e50914;
+}

@@ -1,11 +1,8 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import LogoutButton from "@/components/LogoutButton/LogoutButton";
 import Navbar from "@/components/Navbar/Navbar";
 import "./mood.css";
 
@@ -34,99 +31,91 @@ const supabase = createClient();
 
 export default function MoodPage() {
   const router = useRouter();
-
   const [selectedMood, setSelectedMood] = useState<Mood | null>(null);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let active = true;
+
     async function loadPreferences() {
-      const { data: { user } } = await supabase.auth.getUser();
+      try {
+        const {
+          data: { user },
+          error: authError,
+        } = await supabase.auth.getUser();
 
-      if (!user) {
-        router.replace("/");
-        return;
+        if (authError) throw authError;
+
+        if (!user) {
+          router.replace("/");
+          return;
+        }
+
+        const { data, error: preferencesError } = await supabase
+          .from("user_preferences")
+          .select("current_mood")
+          .eq("user_id", user.id)
+          .maybeSingle();
+
+        if (preferencesError) throw preferencesError;
+
+        if (active && data) {
+          setSelectedMood(data.current_mood as Mood | null);
+        }
+      } catch (loadError) {
+        console.error("Failed to load user preferences:", loadError);
+        if (active) setError("Unable to load your preferences. Please refresh.");
+      } finally {
+        if (active) setLoading(false);
       }
-
-      const { data, error } = await supabase
-        .from("user_preferences")
-        .select("current_mood, theme")
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (error) {
-        setError(error.message);
-      } else if (data) {
-        setSelectedMood(data.current_mood as Mood | null);
-        setTheme(data.theme);
-      }
-
-      setLoading(false);
     }
 
-    loadPreferences();
+    void loadPreferences();
+
+    return () => {
+      active = false;
+    };
   }, [router]);
 
   async function handleContinue(mood: Mood | null) {
     setSaving(true);
     setError("");
 
-    const { data: { user } } = await supabase.auth.getUser();
+    try {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
 
-    if (!user) {
-      router.replace("/");
-      return;
+      if (authError) throw authError;
+
+      if (!user) {
+        router.replace("/");
+        return;
+      }
+
+      const { error: saveError } = await supabase
+        .from("user_preferences")
+        .upsert(
+          {
+            user_id: user.id,
+            current_mood: mood,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id" }
+        );
+
+      if (saveError) throw saveError;
+
+      router.push("/recommendations");
+    } catch (saveError) {
+      console.error("Failed to save mood:", saveError);
+      setError("Unable to save your mood. Please try again.");
+    } finally {
+      setSaving(false);
     }
-
-    const { error } = await supabase
-      .from("user_preferences")
-      .upsert(
-        {
-          user_id: user.id,
-          current_mood: mood,
-          theme,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id" }
-      );
-
-    setSaving(false);
-
-    if (error) {
-      setError(error.message);
-      return;
-    }
-
-    router.push("/recommendations");
-  }
-
-  async function handleThemeToggle() {
-    const newTheme = theme === "dark" ? "light" : "dark";
-
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if (!user) return;
-
-    const { error } = await supabase
-      .from("user_preferences")
-      .upsert(
-        {
-          user_id: user.id,
-          current_mood: selectedMood,
-          theme: newTheme,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: "user_id" }
-      );
-
-    if (error) {
-      setError(error.message);
-      return;
-    }
-
-    setTheme(newTheme);
   }
 
   if (loading) {
@@ -134,7 +123,7 @@ export default function MoodPage() {
   }
 
   return (
-    <main className={`mood-page ${theme === "dark" ? "theme-dark" : "theme-light"}`}>
+    <main className="mood-page">
       <Navbar />
 
       <section className="mood-content">
@@ -148,9 +137,8 @@ export default function MoodPage() {
           {moods.map((mood) => (
             <button
               key={mood.name}
-              className={`mood-card ${
-                selectedMood === mood.name ? "selected" : ""
-              }`}
+              type="button"
+              className={\`mood-card \${selectedMood === mood.name ? "selected" : ""}\`}
               onClick={() => setSelectedMood(mood.name)}
               aria-pressed={selectedMood === mood.name}
             >
@@ -158,17 +146,16 @@ export default function MoodPage() {
               <span className="mood-name">
                 {mood.name.charAt(0).toUpperCase() + mood.name.slice(1)}
               </span>
-              <span className="mood-card-description">
-                {mood.description}
-              </span>
+              <span className="mood-card-description">{mood.description}</span>
             </button>
           ))}
         </div>
 
-        {error && <p className="mood-error">{error}</p>}
+        {error && <p className="mood-error" role="alert">{error}</p>}
 
         <div className="mood-actions">
           <button
+            type="button"
             className="continue-button"
             disabled={!selectedMood || saving}
             onClick={() => handleContinue(selectedMood)}
@@ -177,6 +164,7 @@ export default function MoodPage() {
           </button>
 
           <button
+            type="button"
             className="skip-button"
             disabled={saving}
             onClick={() => handleContinue(null)}

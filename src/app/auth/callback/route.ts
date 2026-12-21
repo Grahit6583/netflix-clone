@@ -1,37 +1,47 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
+function redirectToError(origin: string, reason: string) {
+  const url = new URL("/forgot-password", origin);
+  url.searchParams.set("error", "verification-failed");
+  url.searchParams.set("reason", reason);
+  return NextResponse.redirect(url);
+}
+
 export async function GET(request: NextRequest) {
-    const { searchParams, origin } = new URL(request.url);
+  const { searchParams, origin } = new URL(request.url);
+  const code = searchParams.get("code");
+  const next = searchParams.get("next") ?? "/";
 
-    const code = searchParams.get("code");
-    const next = searchParams.get("next") ?? "/";
+  // Only permit same-origin relative paths.
+  const target = new URL(next, origin);
+  const safeNext =
+    target.origin === origin && next.startsWith("/") && !next.startsWith("//")
+      ? target
+      : new URL("/", origin);
 
-    // Allow only local paths, not external URLs.
-    const safeNext = next.startsWith("/") && !next.startsWith("//")
-        ? next
-        : "/";
+  if (!code) {
+    console.error("Supabase auth callback received no authorization code.");
+    return redirectToError(origin, "missing-code");
+  }
 
-    if (code) {
-        const supabase = await createClient();
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
 
-        const { error } = await supabase.auth.exchangeCodeForSession(code);
-
-        if (error) {
-            console.error("Supabase callback error:", error.message);
-
-            return NextResponse.redirect(
-                new URL("/forgot-password?error=verification-failed", origin)
-            );
-        }
-
-        return NextResponse.redirect(
-            new URL(safeNext, origin)
-        );
+    if (error) {
+      // Never log the authorization code or tokens.
+      console.error("Supabase callback code exchange failed:", {
+        message: error.message,
+        code: error.code,
+        status: error.status,
+      });
+      return redirectToError(origin, "code-exchange-failed");
     }
 
-    return NextResponse.redirect(
-        new URL("/forgot-password?error=verification-failed", origin)
-    );
+    return NextResponse.redirect(safeNext);
+  } catch (error) {
+    console.error("Unexpected Supabase callback error:", error);
+    return redirectToError(origin, "callback-error");
+  }
 }

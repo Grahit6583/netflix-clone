@@ -1,4 +1,3 @@
-
 "use client";
 
 import Link from "next/link";
@@ -12,78 +11,106 @@ const supabase = createClient();
 type Theme = "dark" | "light";
 
 export default function Navbar() {
-    const [theme, setTheme] = useState<Theme>("dark");
+  const [theme, setTheme] = useState<Theme>("dark");
+  const [themeLoading, setThemeLoading] = useState(false);
 
-    useEffect(() => {
-        async function loadTheme() {
-            const { data: { user } } = await supabase.auth.getUser();
+  useEffect(() => {
+    let active = true;
 
-            if (!user) return;
+    async function loadTheme() {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
 
-            const { data, error } = await supabase
-                .from("user_preferences")
-                .select("theme")
-                .eq("user_id", user.id)
-                .maybeSingle();
+      if (authError || !user) return;
 
-            if (error) {
-                console.error(error.message);
-                return;
-            }
+      const { data, error } = await supabase
+        .from("user_preferences")
+        .select("theme")
+        .eq("user_id", user.id)
+        .maybeSingle();
 
-            const savedTheme: Theme = data?.theme === "light" ? "light" : "dark";
+      if (error) {
+        console.error("Unable to load saved theme:", error.message);
+        return;
+      }
 
-            setTheme(savedTheme);
-            document.documentElement.setAttribute("data-theme", savedTheme);
-        }
+      const savedTheme: Theme = data?.theme === "light" ? "light" : "dark";
 
-        loadTheme();
-    }, []);
-
-    async function handleThemeToggle() {
-        const newTheme: Theme = theme === "dark" ? "light" : "dark";
-
-        const { data: { user } } = await supabase.auth.getUser();
-
-        if (!user) return;
-
-        const { error } = await supabase
-            .from("user_preferences")
-            .upsert(
-                {
-                    user_id: user.id,
-                    theme: newTheme,
-                    updated_at: new Date().toISOString(),
-                },
-                { onConflict: "user_id" }
-            );
-
-        if (error) {
-            console.error("Theme update failed:", error.message);
-            return;
-        }
-
-        setTheme(newTheme);
-        document.documentElement.setAttribute("data-theme", newTheme);
+      if (active) {
+        setTheme(savedTheme);
+        document.documentElement.dataset.theme = savedTheme;
+      }
     }
 
-    return (
-        <nav className="main-navbar">
-            <Link href="/recommendations" className="netflix-logo">
-                NETFLIX
-            </Link>
+    void loadTheme();
 
-            <div className="nav-links">
-                <Link href="/recommendations">Home</Link>
-                <Link href="/profile">Profile</Link>
-                <Link href="/settings">Settings</Link>
+    return () => {
+      active = false;
+    };
+  }, []);
 
-                <button className="theme-toggle" onClick={handleThemeToggle}>
-                    {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
-                </button>
+  async function handleThemeToggle() {
+    if (themeLoading) return;
 
-                <LogoutButton />
-            </div>
-        </nav>
-    );
+    const newTheme: Theme = theme === "dark" ? "light" : "dark";
+    setThemeLoading(true);
+
+    try {
+      const {
+        data: { user },
+        error: authError,
+      } = await supabase.auth.getUser();
+
+      if (authError) throw authError;
+      if (!user) return;
+
+      const { error } = await supabase
+        .from("user_preferences")
+        .upsert(
+          {
+            user_id: user.id,
+            theme: newTheme,
+            updated_at: new Date().toISOString(),
+          },
+          { onConflict: "user_id" }
+        );
+
+      if (error) throw error;
+
+      setTheme(newTheme);
+      document.documentElement.dataset.theme = newTheme;
+    } catch (error) {
+      console.error("Theme update failed:", error);
+    } finally {
+      setThemeLoading(false);
+    }
+  }
+
+  return (
+    <nav className="main-navbar" aria-label="Main navigation">
+      <Link href="/recommendations" className="netflix-logo">
+        NETFLIX
+      </Link>
+
+      <div className="nav-links">
+        <Link href="/recommendations">Home</Link>
+        <Link href="/profile">Profile</Link>
+        <Link href="/settings">Settings</Link>
+
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={handleThemeToggle}
+          disabled={themeLoading}
+          aria-label={\`Switch to \${theme === "dark" ? "light" : "dark"} theme\`}
+        >
+          {theme === "dark" ? "☀️ Light" : "🌙 Dark"}
+        </button>
+
+        <LogoutButton />
+      </div>
+    </nav>
+  );
 }
