@@ -7,6 +7,8 @@ import MovieCard from "@/components/movieCard/MovieCard";
 import { createClient } from "@/lib/supabase/client";
 import Navbar from "@/components/Navbar/Navbar";
 import "./recommendations.css";
+import Link from "next/link";
+
 
 type Movie = {
   id: number;
@@ -94,7 +96,7 @@ export default function Recommendations() {
       if (!response.ok) {
         const message =
           data && typeof data === "object" &&
-          typeof (data as Record<string, unknown>).error === "string"
+            typeof (data as Record<string, unknown>).error === "string"
             ? (data as Record<string, string>).error
             : "Unable to generate recommendations.";
         throw new Error(message);
@@ -221,7 +223,11 @@ export default function Recommendations() {
           {aiRecommendations && (
             <div className="movie-row">
               {aiRecommendations.movies.map((movie) => (
-                <div className="ai-recommendation-card" key={movie.id}>
+                <Link
+                  href={`/watch/movie/${movie.id}`}
+                  className="ai-recommendation-card"
+                  key={movie.id}
+                >
                   {movie.posterPath ? (
                     <Image
                       src={`https://image.tmdb.org/t/p/w500${movie.posterPath}`}
@@ -243,7 +249,7 @@ export default function Recommendations() {
                     <p>{movie.releaseDate || "Release date unavailable"}</p>
                     <p>{movie.reason}</p>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}
@@ -252,7 +258,11 @@ export default function Recommendations() {
           {aiRecommendations && (
             <div className="movie-row">
               {aiRecommendations.tvShows.map((show) => (
-                <div className="ai-recommendation-card" key={show.id}>
+                <Link
+  href={`/watch/tv/${show.id}`}
+  className="ai-recommendation-card"
+  key={show.id}
+>
                   {show.posterPath ? (
                     <Image
                       src={`https://image.tmdb.org/t/p/w500${show.posterPath}`}
@@ -274,7 +284,7 @@ export default function Recommendations() {
                     <p>{show.releaseDate || "Release date unavailable"}</p>
                     <p>{show.reason}</p>
                   </div>
-                </div>
+                </Link>
               ))}
             </div>
           )}
@@ -292,6 +302,8 @@ export default function Recommendations() {
               {movies.map((movie) => (
                 <MovieCard
                   key={movie.id}
+                  id={movie.id}
+                  mediaType="movie"
                   title={movie.title}
                   posterPath={movie.poster_path}
                   releaseDate={movie.release_date}
@@ -307,6 +319,8 @@ export default function Recommendations() {
               {tvShows.map((show) => (
                 <MovieCard
                   key={show.id}
+                  id={show.id}
+                  mediaType="tv"
                   title={show.name}
                   posterPath={show.poster_path}
                   releaseDate={show.first_air_date}
