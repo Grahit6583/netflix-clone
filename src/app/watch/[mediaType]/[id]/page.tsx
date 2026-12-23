@@ -4,6 +4,11 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import "./watch.css";
+import Image from "next/image";
+import Link from "next/link";
+import { useAppSelector } from "@/lib/redux/hooks";
+import type { RecommendationResponse } from "@/lib/redux/features/recommendations/recommendationsSlice";
+
 
 type Trailer = {
   key: string;
@@ -37,6 +42,9 @@ export default function WatchPage() {
   const [details, setDetails] = useState<TitleDetails | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const recommendations = useAppSelector(
+    (state) => state.recommendations.data
+  );
 
   useEffect(() => {
     async function fetchWatchData() {
@@ -130,6 +138,77 @@ export default function WatchPage() {
         <h2>Overview</h2>
         <p>{details.overview || "No overview available."}</p>
       </section>
+
+      {recommendations && (
+        <section className="watch-recommendations">
+          <h2>Recommended Movies</h2>
+
+          <div className="watch-recommendation-row">
+            {recommendations.movies.map((movie) => (
+              <Link
+                href={`/watch/movie/${movie.id}`}
+                className="watch-recommendation-card"
+                key={movie.id}
+              >
+                {movie.posterPath ? (
+                  <Image
+                    src={`https://image.tmdb.org/t/p/w500${movie.posterPath}`}
+                    alt={`${movie.title} poster`}
+                    width={180}
+                    height={270}
+                    unoptimized
+                  />
+                ) : (
+                  <div className="watch-poster-placeholder">
+                    Poster unavailable
+                  </div>
+                )}
+
+                <div>
+                  <h3>{movie.title}</h3>
+                  <p>⭐ {movie.rating.toFixed(1)}</p>
+                  <p>{movie.releaseDate || "Release date unavailable"}</p>
+                  <p>{movie.reason}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          <h2>Recommended Web Series</h2>
+
+          <div className="watch-recommendation-row">
+            {recommendations.tvShows.map((show) => (
+              <Link
+                href={`/watch/tv/${show.id}`}
+                className="watch-recommendation-card"
+                key={show.id}
+              >
+                {show.posterPath ? (
+                  <Image
+                    src={`https://image.tmdb.org/t/p/w500${show.posterPath}`}
+                    alt={`${show.title} poster`}
+                    width={180}
+                    height={270}
+                    unoptimized
+                  />
+                ) : (
+                  <div className="watch-poster-placeholder">
+                    Poster unavailable
+                  </div>
+                )}
+
+                <div>
+                  <h3>{show.title}</h3>
+                  <p>⭐ {show.rating.toFixed(1)}</p>
+                  <p>{show.releaseDate || "Release date unavailable"}</p>
+                  <p>{show.reason}</p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
     </main>
   );
 }

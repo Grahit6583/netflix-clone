@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/client";
 import Navbar from "@/components/Navbar/Navbar";
 import "./recommendations.css";
 import Link from "next/link";
+import { useAppDispatch } from "@/lib/redux/hooks";
+import { setRecommendations } from "@/lib/redux/features/recommendations/recommendationsSlice";
 
 
 type Movie = {
@@ -79,6 +81,7 @@ export default function Recommendations() {
     useState<RecommendationResponse | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState("");
+  const dispatch = useAppDispatch();
 
   const fetchAIRecommendations = useCallback(async (mood: string) => {
     try {
@@ -107,6 +110,7 @@ export default function Recommendations() {
       }
 
       setAiRecommendations(data);
+      dispatch(setRecommendations(data));
     } catch (fetchError) {
       console.error("AI recommendation error:", fetchError);
       setAiError(
@@ -117,7 +121,7 @@ export default function Recommendations() {
     } finally {
       setAiLoading(false);
     }
-  }, []);
+  }, [dispatch]);
 
   useEffect(() => {
     let active = true;
