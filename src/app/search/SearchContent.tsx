@@ -5,6 +5,7 @@ import "./search.css";
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import Link from "next/link";
 import Navbar from "@/components/Navbar/Navbar";
 
 type SearchResult = {
@@ -109,7 +110,8 @@ export default function SearchContent() {
                 item.release_date || item.first_air_date || "";
 
               return (
-                <div
+                <Link
+                  href={`/watch/${item.media_type}/${item.id}`}
                   className="search-result-card"
                   key={`${item.media_type}-${item.id}`}
                 >
@@ -133,7 +135,7 @@ export default function SearchContent() {
                   <p>{releaseDate.slice(0, 4) || "Year unavailable"}</p>
 
                   <p>⭐ {item.vote_average.toFixed(1)}</p>
-                </div>
+                </Link>
               );
             })}
           </div>
