@@ -8,7 +8,23 @@ import Image from "next/image";
 import Link from "next/link";
 import { useAppSelector } from "@/lib/redux/hooks";
 import type { RecommendationResponse } from "@/lib/redux/features/recommendations/recommendationsSlice";
+import Navbar from "@/components/Navbar/Navbar";
 
+
+type RelatedRecommendation = {
+  id: number;
+  title: string;
+  posterPath: string | null;
+  releaseDate: string;
+  rating: number;
+  overview: string;
+};
+
+type RelatedRecommendationsResponse = {
+  id: number;
+  mediaType: "movie" | "tv";
+  recommendations: RelatedRecommendation[];
+};
 
 type Trailer = {
   key: string;
@@ -45,6 +61,11 @@ export default function WatchPage() {
   const recommendations = useAppSelector(
     (state) => state.recommendations.data
   );
+
+  const [relatedRecommendations, setRelatedRecommendations] = useState<RelatedRecommendation[]>([]);
+
+  const [relatedLoading, setRelatedLoading] = useState(false);
+  const [relatedError, setRelatedError] = useState("");
 
   useEffect(() => {
     async function fetchWatchData() {
@@ -98,6 +119,58 @@ export default function WatchPage() {
     fetchWatchData();
   }, [id, mediaType]);
 
+useEffect(() => {
+  const controller = new AbortController();
+
+  async function fetchRelatedRecommendations() {
+    try {
+      setRelatedLoading(true);
+      setRelatedError("");
+      setRelatedRecommendations([]);
+
+      const response = await fetch(
+        `/api/title-recommendations?id=${encodeURIComponent(id)}&mediaType=${encodeURIComponent(mediaType)}`,
+        { signal: controller.signal }
+      );
+
+      const data: RelatedRecommendationsResponse = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          (data as unknown as { error?: string }).error ||
+          "Unable to load related recommendations."
+        );
+      }
+
+      setRelatedRecommendations(data.recommendations);
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return;
+      }
+
+      setRelatedError(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong."
+      );
+    } finally {
+      if (!controller.signal.aborted) {
+        setRelatedLoading(false);
+      }
+    }
+  }
+
+  if (
+    id &&
+    /^\d+$/.test(id) &&
+    (mediaType === "movie" || mediaType === "tv")
+  ) {
+    void fetchRelatedRecommendations();
+  }
+
+  return () => controller.abort();
+}, [id, mediaType]);
+
   if (loading) {
     return <main className="watch-page"><p>Loading...</p></main>;
   }
@@ -114,6 +187,7 @@ export default function WatchPage() {
 
   return (
     <main className="watch-page">
+      <Navbar />
       <section className="video-section">
         <div className="video-container">
           <iframe
@@ -138,6 +212,7 @@ export default function WatchPage() {
         <h2>Overview</h2>
         <p>{details.overview || "No overview available."}</p>
       </section>
+
 
       {recommendations && (
         <section className="watch-recommendations">
@@ -208,6 +283,61 @@ export default function WatchPage() {
           </div>
         </section>
       )}
+
+      <section className="watch-recommendations">
+        <h2>
+          {mediaType === "movie"
+            ? "More Like This"
+            : "More Like This Series"}
+        </h2>
+
+        {relatedLoading && <p>Loading related content...</p>}
+
+        {relatedError && (
+          <p className="watch-error">{relatedError}</p>
+        )}
+
+        {!relatedLoading &&
+          !relatedError &&
+          relatedRecommendations.length === 0 && (
+            <p>No related content found.</p>
+          )}
+
+        {!relatedLoading && relatedRecommendations.length > 0 && (
+          <div className="watch-recommendation-row">
+            {relatedRecommendations.map((item) => (
+              <Link
+                href={`/watch/${mediaType}/${item.id}`}
+                className="watch-recommendation-card"
+                key={item.id}
+              >
+                {item.posterPath ? (
+                  <Image
+                    src={`https://image.tmdb.org/t/p/w500${item.posterPath}`}
+                    alt={`${item.title} poster`}
+                    width={180}
+                    height={270}
+                    unoptimized
+                  />
+                ) : (
+                  <div className="watch-poster-placeholder">
+                    Poster unavailable
+                  </div>
+                )}
+
+                <div>
+                  <h3>{item.title}</h3>
+                  <p>⭐ {item.rating.toFixed(1)}</p>
+                  <p>
+                    {item.releaseDate || "Release date unavailable"}
+                  </p>
+                </div>
+              </Link>
+            ))}
+          </div>
+        )}
+      </section>
+
 
     </main>
   );
